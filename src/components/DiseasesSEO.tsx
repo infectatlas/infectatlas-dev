@@ -9,6 +9,7 @@ import { virusesData } from "../data/viruses";
 import { parasitesData } from "../data/parasites";
 import { drugsData } from "../data/drugs";
 import { COMPARISONS_DATA } from "./ComparisonsSEO";
+import { buildDiseaseHead, removePocOpenGraphTags, syncOpenGraphTags } from "../seo/head";
 import { 
   ArrowLeft, 
   BrainCircuit, 
@@ -765,10 +766,11 @@ export default function DiseasesSEO() {
 
   // Determine if viewing a specific detail page or the whole index
   const isDetailView = location.pathname !== "/diseases" && location.pathname !== "/diseases/" && !!slug;
-  const disease = diseasesData.find((d) => 
-    d.slug.toLowerCase() === slug || 
-    (d.alternateSlugs && d.alternateSlugs.some(alt => alt.toLowerCase() === slug))
-  );
+  const disease =
+    diseasesData.find((d) => d.slug.toLowerCase() === slug) ||
+    diseasesData.find((d) =>
+      d.alternateSlugs && d.alternateSlugs.some(alt => alt.toLowerCase() === slug)
+    );
 
   const system = disease ? getDiseaseSystem(disease.id) : null;
   const styles = system ? getSystemStyle(system.colorClass) : null;
@@ -776,9 +778,10 @@ export default function DiseasesSEO() {
   // Dynamic Metadata Sync
   useEffect(() => {
     if (isDetailView && disease) {
+      const head = buildDiseaseHead(disease);
+
       // 1. Dynamic Search-Intent Title (Aim for 50-70 characters)
-      const pageTitle = `${disease.name}: Symptoms, Causes, Pathogens & Treatment | InfectAtlas`;
-      document.title = pageTitle;
+      document.title = head.title;
 
       // 2. High-Yield Meta Description under 160 characters
       let metaDescriptionTag = document.querySelector('meta[name="description"]');
@@ -787,7 +790,7 @@ export default function DiseasesSEO() {
         metaDescriptionTag.setAttribute('name', 'description');
         document.head.appendChild(metaDescriptionTag);
       }
-      metaDescriptionTag.setAttribute('content', disease.metaDescription);
+      metaDescriptionTag.setAttribute('content', head.description);
 
       // 3. Dynamic Canonical Link tag injection
       let canonicalTag = document.querySelector('link[rel="canonical"]');
@@ -796,95 +799,27 @@ export default function DiseasesSEO() {
         canonicalTag.setAttribute('rel', 'canonical');
         document.head.appendChild(canonicalTag);
       }
-      canonicalTag.setAttribute('href', `https://infectatlas.com/diseases/${disease.slug}`);
+      canonicalTag.setAttribute('href', head.canonical);
+
+      // Sync Open Graph tags strictly for allowlisted Phase 1 PoC routes
+      syncOpenGraphTags(head.og);
 
       // 4. JSON-LD Graph Injection (Combination of MedicalCondition, FAQPage, BreadcrumbList)
-      const listElement = [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Clinical Reference Catalog",
-          "item": "https://infectatlas.com/organisms"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Clinical Infectious Diseases",
-          "item": "https://infectatlas.com/diseases"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": disease.name,
-          "item": `https://infectatlas.com/diseases/${disease.slug}`
-        }
-      ];
+      if (head.jsonLd && head.jsonLdId) {
+        const existingScript = document.getElementById(head.jsonLdId);
+        if (existingScript) existingScript.remove();
 
-      const qaList = disease.faqs.map((faq) => ({
-        "@type": "Question",
-        "name": faq.question,
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": faq.answer
-        }
-      }));
-
-      const schemaData = {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "MedicalWebPage",
-            "@id": `https://infectatlas.com/diseases/${disease.slug}#webpage`,
-            "url": `https://infectatlas.com/diseases/${disease.slug}`,
-            "name": pageTitle,
-            "description": disease.metaDescription,
-            "aspect": ["pathology", "diagnosis", "antimicrobial principles", "clinical presentation"],
-            "mainEntity": {
-              "@type": "MedicalCondition",
-              "name": disease.name,
-              "possibleTreatment": disease.relatedAntibiotics.map((ab) => ({
-                "@type": "MedicalTherapy",
-                "name": ab.name
-              })),
-              "associatedAnatomy": {
-                "@type": "AnatomicalStructure",
-                "name": "Human Host Organ System"
-              }
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "InfectAtlas",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://infectatlas.com/assets/favicon.ico"
-              }
-            }
-          },
-          {
-            "@type": "FAQPage",
-            "@id": `https://infectatlas.com/diseases/${disease.slug}#faq`,
-            "mainEntity": qaList
-          },
-          {
-            "@type": "BreadcrumbList",
-            "@id": `https://infectatlas.com/diseases/${disease.slug}#breadcrumb`,
-            "itemListElement": listElement
-          }
-        ]
-      };
-
-      const existingScript = document.getElementById("disease-jsonld-schema");
-      if (existingScript) existingScript.remove();
-
-      const script = document.createElement("script");
-      script.id = "disease-jsonld-schema";
-      script.type = "application/ld+json";
-      script.innerHTML = JSON.stringify(schemaData);
-      document.head.appendChild(script);
+        const script = document.createElement("script");
+        script.id = head.jsonLdId;
+        script.type = "application/ld+json";
+        script.innerHTML = JSON.stringify(head.jsonLd);
+        document.head.appendChild(script);
+      }
 
       return () => {
         const currentScript = document.getElementById("disease-jsonld-schema");
         if (currentScript) currentScript.remove();
+        removePocOpenGraphTags();
         
         const descTag = document.querySelector('meta[name="description"]');
         if (descTag) {
@@ -898,6 +833,7 @@ export default function DiseasesSEO() {
       };
     } else {
       // Index View Meta Setup
+      removePocOpenGraphTags();
       document.title = "High-Yield Clinical Infectious Diseases Reference Guide | InfectAtlas Catalog";
       
       let metaDescriptionTag = document.querySelector('meta[name="description"]');

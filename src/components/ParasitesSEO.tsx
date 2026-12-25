@@ -440,7 +440,7 @@ export default function ParasitesSEO() {
         }
       };
     } else {
-      document.title = "High-Yield Medical Parasitees & Pathogens Catalog | InfectAtlas Library";
+      document.title = "High-Yield Medical Parasites & Pathogens Catalog | InfectAtlas Library";
       
       const directorySchema = {
         "@context": "https://schema.org",
@@ -530,8 +530,7 @@ export default function ParasitesSEO() {
     const groups: Record<string, Parasite[]> = {
       "Protozoa": [],
       "Helminth": [],
-      "Ectoparasite": [],
-      "Dimorphic & Dermatophyte": []
+      "Ectoparasite": []
     };
 
     parasitesData.forEach((m) => {
@@ -587,7 +586,7 @@ export default function ParasitesSEO() {
             </div>
             <h2 className="text-lg font-bold text-slate-900">Pathogen Reference Not Found</h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              We couldn\'t find a microparasite matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
+              We couldn't find a parasite matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
             </p>
             <div className="pt-2">
               <Link
@@ -1055,8 +1054,7 @@ export default function ParasitesSEO() {
                     { id: "all", name: "All Pathogens", color: "bg-indigo-600 text-white shadow-md border-indigo-400 hover:bg-indigo-500 hover:shadow-indigo-500/10" },
                     { id: "Protozoa", name: "Protozoa", color: "bg-blue-600 text-white shadow-md border-blue-400 hover:bg-blue-500 hover:shadow-blue-500/10" },
                     { id: "Helminth", name: "Helminths", color: "bg-orange-600 text-white shadow-md border-orange-450 hover:bg-orange-500 hover:shadow-orange-500/10" },
-                    { id: "Ectoparasite", name: "Ectoparasites", color: "bg-emerald-600 text-white shadow-md border-emerald-450 hover:bg-emerald-500 hover:shadow-emerald-500/10" },
-                    { id: "dimorphic-dermatophyte", name: "Dimorphics & Dermatophyte", color: "bg-purple-600 text-white shadow-md border-purple-400 hover:bg-purple-500 hover:shadow-purple-500/10" }
+                    { id: "Ectoparasite", name: "Ectoparasites", color: "bg-emerald-600 text-white shadow-md border-emerald-450 hover:bg-emerald-500 hover:shadow-emerald-500/10" }
                   ].map((cat) => {
                     const isActive = selectedCategory === cat.id;
                     return (
@@ -1104,7 +1102,7 @@ export default function ParasitesSEO() {
                       </div>
                       <div className="shrink-0 flex items-center">
                         <span className={`${styles.pill} text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shadow-3xs`}>
-                          {pathogens.length} Parasitees
+                          {pathogens.length} Parasites
                         </span>
                       </div>
                     </div>
@@ -1160,7 +1158,7 @@ export default function ParasitesSEO() {
 
             {Object.keys(groupedPathogens).filter(k => groupedPathogens[k].length > 0).length === 0 && (
               <div className="max-w-sm mx-auto text-center py-10 space-y-3 bg-white border border-slate-200 rounded-2xl p-6 shadow-3xs">
-                <p className="text-xs font-bold text-slate-850">No matching microparasites found.</p>
+                <p className="text-xs font-bold text-slate-850">No matching parasites found.</p>
                 <p className="text-[11px] text-slate-500 leading-normal">
                   Try adjusting your keywords or clearing the filter category in the header.
                 </p>

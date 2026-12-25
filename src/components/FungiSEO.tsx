@@ -420,7 +420,7 @@ export default function FungiSEO() {
         
         const descTag = document.querySelector('meta[name="description"]');
         if (descTag) {
-          descTag.setAttribute('content', "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and atypical human pathogens with treatment guidelines.");
+          descTag.setAttribute('content', "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and Dermatophyte human pathogens with treatment guidelines.");
         }
 
         const canonical = document.querySelector('link[rel="canonical"]');
@@ -429,13 +429,13 @@ export default function FungiSEO() {
         }
       };
     } else {
-      document.title = "High-Yield Medical Funguss & Pathogens Catalog | InfectAtlas Library";
+      document.title = "High-Yield Medical Fungi & Pathogens Catalog | InfectAtlas Library";
       
       const directorySchema = {
         "@context": "https://schema.org",
         "@type": "MedicalWebPage",
         "name": "InfectAtlas Public Fungus Reference Library",
-        "description": "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and atypical human pathogens with treatment guidelines.",
+        "description": "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and Dermatophyte human pathogens with treatment guidelines.",
         "mainEntity": {
           "@type": "ItemList",
           "itemListElement": fungiData.map((m, index) => ({
@@ -465,7 +465,7 @@ export default function FungiSEO() {
         metaDescriptionTag.setAttribute('name', 'description');
         document.head.appendChild(metaDescriptionTag);
       }
-      metaDescriptionTag.setAttribute('content', "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and atypical human pathogens with treatment guidelines.");
+      metaDescriptionTag.setAttribute('content', "Comprehensive reference guide of clinically critical Yeast, Mold, Dimorphic, and Dermatophyte human pathogens with treatment guidelines.");
 
       let canonicalTag = document.querySelector('link[rel="canonical"]');
       if (!canonicalTag) {
@@ -575,7 +575,7 @@ export default function FungiSEO() {
             </div>
             <h2 className="text-lg font-bold text-slate-900">Pathogen Reference Not Found</h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              We couldn\'t find a microfungus matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
+              We couldn't find a fungus matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
             </p>
             <div className="pt-2">
               <Link
@@ -944,7 +944,7 @@ export default function FungiSEO() {
                     Fungi Reference Library
                   </h1>
                   <p className="text-xs text-slate-400 leading-relaxed font-medium">
-                    Deconstruct clinical Yeast and Mold pathogens, fungal morphology, spore characteristics, clinical manifestations, and IDSA-aligned treatment choices. Click on any pathogen below to explore deep-dive clinical pearls.
+                    Deconstruct clinical Yeast, Mold, Dimorphic, and Dermatophyte pathogens, fungal morphology, spore characteristics, clinical manifestations, and IDSA-aligned treatment choices. Click on any pathogen below to explore deep-dive clinical pearls.
                   </p>
                 </div>
 
@@ -975,7 +975,7 @@ export default function FungiSEO() {
                     { id: "all", name: "All Pathogens", color: "bg-indigo-600 text-white shadow-md border-indigo-400 hover:bg-indigo-500 hover:shadow-indigo-500/10" },
                     { id: "yeast", name: "Yeast", color: "bg-emerald-600 text-white shadow-md border-emerald-400 hover:bg-emerald-500 hover:shadow-emerald-500/10" },
                     { id: "mold", name: "Mold", color: "bg-rose-600 text-white shadow-md border-rose-450 hover:bg-rose-500 hover:shadow-rose-500/10" },
-                    { id: "dimorphic-dermatophyte", name: "Dimorphics & Dermatophyte", color: "bg-purple-600 text-white shadow-md border-purple-400 hover:bg-purple-500 hover:shadow-purple-500/10" }
+                    { id: "dimorphic-dermatophyte", name: "Dimorphic & Dermatophyte", color: "bg-purple-600 text-white shadow-md border-purple-400 hover:bg-purple-500 hover:shadow-purple-500/10" }
                   ].map((cat) => {
                     const isActive = selectedCategory === cat.id;
                     return (
@@ -1023,7 +1023,7 @@ export default function FungiSEO() {
                       </div>
                       <div className="shrink-0 flex items-center">
                         <span className={`${styles.pill} text-[10px] font-black uppercase px-2.5 py-1 rounded-full border shadow-3xs`}>
-                          {pathogens.length} Funguss
+                          {pathogens.length} Fungi
                         </span>
                       </div>
                     </div>
@@ -1079,7 +1079,7 @@ export default function FungiSEO() {
 
             {Object.keys(groupedPathogens).filter(k => groupedPathogens[k].length > 0).length === 0 && (
               <div className="max-w-sm mx-auto text-center py-10 space-y-3 bg-white border border-slate-200 rounded-2xl p-6 shadow-3xs">
-                <p className="text-xs font-bold text-slate-850">No matching microfungi found.</p>
+                <p className="text-xs font-bold text-slate-850">No matching fungi found.</p>
                 <p className="text-[11px] text-slate-500 leading-normal">
                   Try adjusting your keywords or clearing the filter category in the header.
                 </p>

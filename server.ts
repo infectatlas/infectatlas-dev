@@ -122,6 +122,13 @@ Do NOT wrap the output in markdown code blocks like \`\`\`json. Return only the 
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*all", (req, res) => {
+      const cleanReqPath = req.path.replace(/\/+$/, "");
+      if (cleanReqPath && cleanReqPath !== "/") {
+        const resolvedHtml = path.resolve(distPath, `.${cleanReqPath}.html`);
+        if (resolvedHtml.startsWith(distPath + path.sep) && fs.existsSync(resolvedHtml)) {
+          return res.sendFile(resolvedHtml);
+        }
+      }
       res.sendFile(path.join(distPath, "index.html"));
     });
   }

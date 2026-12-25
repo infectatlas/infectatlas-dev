@@ -25,6 +25,7 @@ import {
 import ActiveRecallDrawer from "./ActiveRecallDrawer";
 import { DynamicRelatedContent, IntelligentLearningPath, ContinueLearningHistory } from "./GraphRecommendationEngine";
 import { getOrganismCanonicalUrl } from "../lib/organismUrlUtils";
+import { buildOrganismHead, getOrganismSynonyms, removePocOpenGraphTags, syncOpenGraphTags } from "../seo/head";
 
 // Helper to convert microorganism name to a web-safe slug
 export const getPathogenSlug = (name: string): string => {
@@ -74,46 +75,7 @@ export const getSEOIntroduction = (m: Microorganism): string => {
   return defaultIntro;
 };
 
-export const getPathogenSynonyms = (m: Microorganism): string[] => {
-  const nameLower = m.name.toLowerCase();
-  const idLower = m.id.toLowerCase();
-  
-  if (nameLower.includes("staphylococcus aureus") || idLower.includes("s-aureus")) {
-    return ["S. aureus", "Staph aureus", "MRSA", "MSSA", "Golden Staph"];
-  }
-  if (nameLower.includes("clostridioides difficile") || idLower.includes("c-diff") || idLower.includes("c-difficile")) {
-    return ["Clostridium difficile", "C. diff", "C. difficile", "Pseudomembranous colitis bacillus"];
-  }
-  if (nameLower.includes("pseudomonas aeruginosa") || idLower.includes("p-aeruginosa")) {
-    return ["P. aeruginosa", "Pseudomonas", "Blue-green pigment bacilli"];
-  }
-  if (nameLower.includes("escherichia coli") || idLower.includes("e-coli")) {
-    return ["E. coli", "Uropathogenic Escherichia coli (UPEC)", "EHEC", "ETEC", "STEC"];
-  }
-  if (nameLower.includes("streptococcus pneumoniae") || idLower.includes("s-pneumoniae")) {
-    return ["Pneumococcus", "S. pneumoniae", "Lancet-shaped diplococci"];
-  }
-  if (nameLower.includes("neisseria meningitidis") || idLower.includes("n-meningitidis")) {
-    return ["Meningococcus", "N. meningitidis", "Meningococcal coccus"];
-  }
-  if (nameLower.includes("streptococcus pyogenes") || idLower.includes("s-pyogenes")) {
-    return ["Group A Streptococcus", "GAS", "S. pyogenes", "Flesh-eating bacteria"];
-  }
-  if (nameLower.includes("streptococcus agalactiae") || idLower.includes("s-agalactiae")) {
-    return ["Group B Streptococcus", "GBS", "S. agalactiae", "Neonatal sepsis Streptococcus"];
-  }
-  if (nameLower.includes("enterococcus") || idLower.includes("faecalis") || idLower.includes("faecium")) {
-    return ["VRE (Vancomycin-Resistant Enterococcus)", "Group D Strep", "E. faecalis", "E. faecium"];
-  }
-  
-  // Generic abbreviation fallback
-  const parts = m.name.split(" ");
-  if (parts.length >= 2) {
-    const abbreviated = `${parts[0].charAt(0)}. ${parts[1]}`;
-    return [abbreviated];
-  }
-  return [];
-};
+export const getPathogenSynonyms = getOrganismSynonyms;
 
 export interface PathogenReference {
   type: "Clinical Guideline" | "Public Health Consensus" | "Landmark Review Article" | "Standard Textbook";
@@ -346,32 +308,8 @@ export default function OrganismsSEO() {
   // Dynamic Browser SEO Page Meta update
   useEffect(() => {
     if (isDetailView && pathogen) {
-      // 1. Dynamic Search-Intent Title (Aim for 50-70 characters)
-      let pageTitle = `${pathogen.name}: Diagnosis, Shapes & High-Yield Treatments | InfectAtlas`;
-      const nameLower = pathogen.name.toLowerCase();
-      if (nameLower.includes("staphylococcus aureus")) {
-        pageTitle = "Staphylococcus aureus: Symptoms, Diseases, Treatment & MRSA vs MSSA | InfectAtlas";
-      } else if (nameLower.includes("clostridioides difficile")) {
-        pageTitle = "Clostridioides difficile: C. diff Symptoms, Diagnosis & Treatment | InfectAtlas";
-      } else if (nameLower.includes("pseudomonas aeruginosa")) {
-        pageTitle = "Pseudomonas aeruginosa: Infections, Resistance & Treatments | InfectAtlas";
-      } else if (nameLower.includes("streptococcus pneumoniae")) {
-        pageTitle = "Streptococcus pneumoniae: Symptoms, Infections & Treatments | InfectAtlas";
-      } else if (nameLower.includes("escherichia coli")) {
-        pageTitle = "Escherichia coli: Symptoms, UTI, HUS & Empirical Treatment | InfectAtlas";
-      }
-      document.title = pageTitle;
-
-      // 2. High-Yield Meta Description under 160 characters with synonyms included
-      const synonyms = getPathogenSynonyms(pathogen).slice(0, 2).join(", ");
-      let metaDesc = `Learn ${pathogen.name} (${synonyms}) identification, diagnostic shapes, therapy choices, and high-yield board review concepts for USMLE, NCLEX, and NAPLEX.`;
-      if (nameLower.includes("staphylococcus aureus")) {
-        metaDesc = "Learn Staphylococcus aureus identification, common infections, MRSA vs MSSA treatment, clinical pearls, and board-review concepts for USMLE, NCLEX, COMLEX, and NAPLEX.";
-      } else if (nameLower.includes("clostridioides difficile")) {
-        metaDesc = "Master Clostridioides difficile (C. diff) identification, toxin assays, oral vancomycin vs fidaxomicin treatment, and high-yield board exam questions.";
-      } else if (nameLower.includes("pseudomonas aeruginosa")) {
-        metaDesc = "Study Pseudomonas aeruginosa clinical manifestations, distinguishing biochemical tests, and anti-pseudomonal beta-lactam susceptibility guidelines.";
-      }
+      const head = buildOrganismHead(pathogen);
+      document.title = head.title;
 
       // Update or create meta tag for description
       let metaDescriptionTag = document.querySelector('meta[name="description"]');
@@ -380,7 +318,7 @@ export default function OrganismsSEO() {
         metaDescriptionTag.setAttribute('name', 'description');
         document.head.appendChild(metaDescriptionTag);
       }
-      metaDescriptionTag.setAttribute('content', metaDesc);
+      metaDescriptionTag.setAttribute('content', head.description);
 
       // 1. Dynamic Canonical Link tag Injection
       let canonicalTag = document.querySelector('link[rel="canonical"]');
@@ -389,94 +327,30 @@ export default function OrganismsSEO() {
         canonicalTag.setAttribute('rel', 'canonical');
         document.head.appendChild(canonicalTag);
       }
-      canonicalTag.setAttribute('href', `https://infectatlas.com${getOrganismCanonicalUrl(pathogen)}`);
+      canonicalTag.setAttribute('href', head.canonical);
+
+      // Sync Open Graph tags strictly for allowlisted Phase 1 PoC routes
+      syncOpenGraphTags(head.og);
       
       // 2. High-Yield "Frequently Asked Questions" (FAQ) Schema.org Microdata + MedicalWebPage Graph
-      const mainDisease = pathogen.diseases[0];
-      const qaList = [
-        {
-          "@type": "Question",
-          "name": `Is ${pathogen.name} Gram-positive or Gram-negative?`,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": `${pathogen.name} is classified as a ${pathogen.gramStatus} ${pathogen.shape || "bacterium"}. It typically presents as ${pathogen.arrangement || "individual cellular structures"} in microbiological morphology.`
-          }
-        },
-        {
-          "@type": "Question",
-          "name": `What are the laboratory identification features of ${pathogen.name}?`,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": `${pathogen.name} exhibits critical diagnostic biomarkers and clinical characteristics including: ${pathogen.characteristics.join(", ")}.`
-          }
+      if (head.jsonLd && head.jsonLdId) {
+        const existingScript = document.getElementById(head.jsonLdId);
+        if (existingScript) {
+          existingScript.textContent = JSON.stringify(head.jsonLd);
+        } else {
+          const script = document.createElement("script");
+          script.id = head.jsonLdId;
+          script.type = "application/ld+json";
+          script.textContent = JSON.stringify(head.jsonLd);
+          document.head.appendChild(script);
         }
-      ];
-
-      if (mainDisease) {
-        qaList.push({
-          "@type": "Question",
-          "name": `What is the standard treatment for ${mainDisease.name} caused by ${pathogen.name}?`,
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": `Standard guideline antimicrobial treatment suggests: ${mainDisease.treatment}. ${mainDisease.clinicalPearl ? `Clinical Pearl: ${mainDisease.clinicalPearl}` : ""}`
-          }
-        });
-      }
-
-      const schemaData = {
-        "@context": "https://schema.org",
-        "@graph": [
-          {
-            "@type": "MedicalWebPage",
-            "@id": `https://infectatlas.com${getOrganismCanonicalUrl(pathogen)}#webpage`,
-            "url": `https://infectatlas.com${getOrganismCanonicalUrl(pathogen)}`,
-            "name": pageTitle,
-            "description": metaDesc,
-            "aspect": ["microbiology", "diagnosis", "antimicrobial treatment", "clinical guidelines"],
-            "mainEntity": {
-              "@type": "MedicalCondition",
-              "name": `${pathogen.name} infection`,
-              "possibleTreatment": pathogen.diseases.map((d) => ({
-                "@type": "MedicalTherapy",
-                "name": d.treatment
-              })),
-              "associatedAnatomy": {
-                "@type": "AnatomicalStructure",
-                "name": "Human Host System"
-              }
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "InfectAtlas",
-              "logo": {
-                "@type": "ImageObject",
-                "url": "https://infectatlas.com/assets/favicon.ico"
-              }
-            }
-          },
-          {
-            "@type": "FAQPage",
-            "@id": `https://infectatlas.com${getOrganismCanonicalUrl(pathogen)}#faq`,
-            "mainEntity": qaList
-          }
-        ]
-      };
-
-      const existingScript = document.getElementById("pathogen-jsonld-schema");
-      if (existingScript) {
-        existingScript.textContent = JSON.stringify(schemaData);
-      } else {
-        const script = document.createElement("script");
-        script.id = "pathogen-jsonld-schema";
-        script.type = "application/ld+json";
-        script.textContent = JSON.stringify(schemaData);
-        document.head.appendChild(script);
       }
 
       // Cleanup schema scripts and headers on unmount or updates
       return () => {
         const script = document.getElementById("pathogen-jsonld-schema");
         if (script) script.remove();
+        removePocOpenGraphTags();
         
         const descTag = document.querySelector('meta[name="description"]');
         if (descTag) {
@@ -489,6 +363,7 @@ export default function OrganismsSEO() {
         }
       };
     } else {
+      removePocOpenGraphTags();
       document.title = "High-Yield Medical Microorganisms & Pathogens Catalog | InfectAtlas Library";
       
       const directorySchema = {

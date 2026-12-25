@@ -413,8 +413,7 @@ export default function VirusesSEO() {
   const groupPathogensByCategory = () => {
     const groups: Record<string, Virus[]> = {
       "DNA": [],
-      "RNA": [],
-      "Dimorphic & Dermatophyte": []
+      "RNA": []
     };
 
     virusesData.forEach((m) => {
@@ -441,8 +440,6 @@ export default function VirusesSEO() {
         groups["DNA"].push(m);
       } else if (m.type === "RNA") {
         groups["RNA"].push(m);
-      } else if (false) {
-        groups["Dimorphic & Dermatophyte"].push(m);
       }
     });
 
@@ -469,7 +466,7 @@ export default function VirusesSEO() {
             </div>
             <h2 className="text-lg font-bold text-slate-900">Pathogen Reference Not Found</h2>
             <p className="text-xs text-slate-500 leading-relaxed">
-              We couldn\'t find a microvirus matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
+              We couldn't find a virus matching the key "<strong className="text-slate-800">{slug}</strong>" in the reference library.
             </p>
             <div className="pt-2">
               <Link
@@ -868,8 +865,7 @@ export default function VirusesSEO() {
                   {[
                     { id: "all", name: "All Pathogens", color: "bg-indigo-600 text-white shadow-md border-indigo-400 hover:bg-indigo-500 hover:shadow-indigo-500/10" },
                     { id: "DNA", name: "DNA", color: "bg-blue-600 text-white shadow-md border-blue-400 hover:bg-blue-500 hover:shadow-blue-500/10" },
-                    { id: "RNA", name: "RNA", color: "bg-orange-600 text-white shadow-md border-orange-450 hover:bg-orange-500 hover:shadow-orange-500/10" },
-                    { id: "dimorphic-dermatophyte", name: "Dimorphics & Dermatophyte", color: "bg-purple-600 text-white shadow-md border-purple-400 hover:bg-purple-500 hover:shadow-purple-500/10" }
+                    { id: "RNA", name: "RNA", color: "bg-orange-600 text-white shadow-md border-orange-450 hover:bg-orange-500 hover:shadow-orange-500/10" }
                   ].map((cat) => {
                     const isActive = selectedCategory === cat.id;
                     return (
@@ -973,7 +969,7 @@ export default function VirusesSEO() {
 
             {Object.keys(groupedPathogens).filter(k => groupedPathogens[k].length > 0).length === 0 && (
               <div className="max-w-sm mx-auto text-center py-10 space-y-3 bg-white border border-slate-200 rounded-2xl p-6 shadow-3xs">
-                <p className="text-xs font-bold text-slate-850">No matching microviruses found.</p>
+                <p className="text-xs font-bold text-slate-850">No matching viruses found.</p>
                 <p className="text-[11px] text-slate-500 leading-normal">
                   Try adjusting your keywords or clearing the filter category in the header.
                 </p>

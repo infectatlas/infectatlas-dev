@@ -58,7 +58,7 @@ export default function App() {
   );
 }
 
-function InnerApp() {
+export function InnerApp() {
   const navigate = useNavigate();
   const location = useLocation();
 

@@ -4,6 +4,7 @@ import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { treatmentChoicesData } from "../data/treatmentChoices";
+import { buildComparisonHead, removePocOpenGraphTags, syncOpenGraphTags } from "../seo/head";
 import {
   Layers,
   ArrowLeft,
@@ -1951,6 +1952,7 @@ export default function ComparisonsSEO() {
     setShowDeepDive(false);
 
     if (isIndexView) {
+      removePocOpenGraphTags();
       document.title = "High-Yield Medical Comparisons & Clinical Differentials | InfectAtlas";
 
       let metaDescriptionTag = document.querySelector('meta[name="description"]');
@@ -1969,7 +1971,8 @@ export default function ComparisonsSEO() {
       }
       canonicalTag.setAttribute('href', "https://infectatlas.com/comparisons");
     } else if (item) {
-      document.title = `${item.title} - ${item.subtitle} | Study Comparison | InfectAtlas`;
+      const head = buildComparisonHead(item);
+      document.title = head.title;
 
       let metaDescriptionTag = document.querySelector('meta[name="description"]');
       if (!metaDescriptionTag) {
@@ -1977,7 +1980,7 @@ export default function ComparisonsSEO() {
         metaDescriptionTag.setAttribute('name', 'description');
         document.head.appendChild(metaDescriptionTag);
       }
-      metaDescriptionTag.setAttribute('content', item.intro.substring(0, 155) + "...");
+      metaDescriptionTag.setAttribute('content', head.description);
 
       let canonicalTag = document.querySelector('link[rel="canonical"]');
       if (!canonicalTag) {
@@ -1985,8 +1988,15 @@ export default function ComparisonsSEO() {
         canonicalTag.setAttribute('rel', 'canonical');
         document.head.appendChild(canonicalTag);
       }
-      canonicalTag.setAttribute('href', `https://infectatlas.com/${item.slug}`);
+      canonicalTag.setAttribute('href', head.canonical);
+
+      // Sync Open Graph tags strictly for allowlisted Phase 1 PoC routes
+      syncOpenGraphTags(head.og);
     }
+
+    return () => {
+      removePocOpenGraphTags();
+    };
   }, [activeSlug, item, isIndexView]);
 
   return (

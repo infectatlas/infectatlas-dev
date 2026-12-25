@@ -710,7 +710,7 @@ const BASE_DISEASES: Disease[] = [
     id: "necrotizing-fasciitis",
     name: "Necrotizing Fasciitis",
     slug: "necrotizing-fasciitis",
-    alternateSlugs: ["necrotizing-fasciitis", "nec-fasc", "gas-gangrene"],
+    alternateSlugs: ["necrotizing-fasciitis", "nec-fasc"],
     metaDescription: "Master Necrotizing Fasciitis clinical cues, Streptococcus pyogenes vs polymicrobial etiology, surgical debridement, and adjuvant clindamycin.",
     overview: "Necrotizing Fasciitis is a rapidly progressive, life-threatening destructive infection of the deep fascia and subcutaneous tissue. Categorized as Type I (polymicrobial anaerobes + aerobes, common in diabetics) or Type II (monomicrobial, driven by group A Streptococcus), clinicians must watch for pain out of proportion to exam findings, crepitus, and systemic shock. Treatment centers on emergent surgical debridement paired with empiric Vancomycin + Piperacillin-tazobactam + Clindamycin (to shut down toxin synthesis).",
     quickFacts: {
